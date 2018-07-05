@@ -30,6 +30,8 @@
 
 通常状态下，进入bash manager.sh attach，就可以进行正常的学习。
 
+
+
 * 注（报错）：
 
 * 报错信息：Cannot connect to the Docker daemon. Is the docker daemon running on this host?
