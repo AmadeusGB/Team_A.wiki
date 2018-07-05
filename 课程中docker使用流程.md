@@ -1,6 +1,5 @@
 一个docker解决方案（ubuntu环境）：
 第一步（安装docker环境）：
-
 sudo apt-get install apt-transport-https
 
 sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 36A1D7869245C8950F966E92D8576A8BA88D21E9
