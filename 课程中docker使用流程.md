@@ -19,6 +19,7 @@
 >
 * 第四步（启动自动化脚本）：
 >sudo bash manager.sh run
+>
 >sudo bash manager.sh attach
 >
 >（这一步，就可以学习了）
