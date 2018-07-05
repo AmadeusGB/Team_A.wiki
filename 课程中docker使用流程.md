@@ -3,23 +3,20 @@
 第一步（安装docker环境）：
 >sudo apt-get install apt-transport-https
 >sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 36A1D7869245C8950F966E92D8576A8BA88D21E9
-
-sudo bash -c "echo deb https://get.docker.io/ubuntu docker main > /etc/apt/sources.list.d/docker.list"
-
-sudo apt-get update
-
-sudo apt-get install lxc-docker
-
+>sudo bash -c "echo deb https://get.docker.io/ubuntu docker main > /etc/apt/sources.list.d/docker.list"
+>sudo apt-get update
+>sudo apt-get install lxc-docker
 第二步（确认docker版本）：
-docker --version
+>docker --version
 第三步（启动docker服务）：
-sudo service docker start
+>sudo service docker start
 第四步（启动自动化脚本）：
-sudo bash manager.sh run
-sudo bash manager.sh attach（这一步，就可以学习了）
-sudo bash manager.sh stop
+>sudo bash manager.sh run
+>sudo bash manager.sh attach
+（这一步，就可以学习了）
+>sudo bash manager.sh stop
 第五步（关闭docker服务）：
-sudo service docker stop
+>sudo service docker stop
 
 通常状态下，进入bash manager.sh attach，就可以进行正常的学习。
 
