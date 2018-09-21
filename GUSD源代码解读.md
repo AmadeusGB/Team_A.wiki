@@ -15,4 +15,15 @@ Gemini dollar 是一种稳定价值币，结合了美元的信誉和价值稳定
 Gemini dollar 在从Gemini 平台提现时创建，而在存入 Gemini 平台时被赎回或者“销毁”。
 
 # 3.代码分析
+## 3.1 LockRequestable合约
+该合约由构造函数LockRequestable()和内部函数generateLockId()所组成。该函数用于产生唯一标识符。
+### 3.1.1 构造函数LockRequestable
+对lockRequestCount变量进行初始化，初始化为0。
+### 3.1.2 内部函数generateLockId
+返回一个keccak256哈希，参数由block.number、address和lockRequestCount所组成。
+
+## 3.2 CustodianUpgradeable合约
+该合约由构造函数CustodianUpgradeable()、requestCustodianChange()、confirmCustodianChange()、getCustodianChangeReq()所组成。该合约的目的，是可继承可升级的合约模型实现。
+
+首先定义一个CustodianChangeRequest的结构体，定义地址变量proposedNew。该结构体的主要目的，当合约升级时，迁移合约地址。
 
