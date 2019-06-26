@@ -78,3 +78,10 @@ yum -y install libcanberra-gtk2 qemu-kvm.x84_64 qemu-kvm-tools.x86_64 libvirt.x8
 systemctl enable libvirtd
 systemctl start libvirtd
 ```
+# 4.CentOS7有界面版配置
+* 1.将iso放置在CentOS上（注意上传有些时候会丢内容，建议使用WinSCP等软件上传），或本机挂载也可以
+* 2.在CentOS界面终端输入（注意要在root用户模式下）
+```
+virt-manager
+```
+* 3.创建虚拟机，与VMware类似
