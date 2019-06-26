@@ -85,3 +85,69 @@ systemctl start libvirtd
 virt-manager
 ```
 * 3.创建虚拟机，与VMware类似
+# 5.安装后磁盘大小不够用，如何给qcow扩容
+```
+qemu-img create -o preallocation=metadata -f qcow2 /sdb1/KVM/KVM_1_and.qcow2 10G
+cat KVM_1_and.qcow2 >> KVM_1.qcow2
+```
+# 6.虚拟机管理
+* 1.进入虚拟机
+```
+virsh console kvmname;
+```
+* 2.退出虚拟机
+```
+CTRL+]
+```
+* 3.查看正在运行的虚拟机
+```
+virsh list
+```
+* 4.查看所有的虚拟机
+```
+virsh list --all
+```
+* 5.启动虚拟机
+```
+virsh start name
+```
+* 6.关闭虚拟机
+```
+virsh shutdown name
+```
+* 7.强制关闭虚拟机
+```
+virsh destroy name
+```
+* 8.挂起虚拟机
+```
+virsh suspend name
+```
+* 9.删除虚拟机
+```
+virsh undefine name
+```
+* 10.恢复挂起的虚拟机
+```
+virsh resume name
+```
+* 11.恢复挂起的虚拟机
+```
+virsh edit name
+```
+* 12.拍摄快照
+```
+virsh snapshot-create-as 虚拟机名 快照名
+```
+* 13.列出快照
+```
+virsh snapshot-list 虚拟机名
+```
+* 14.如果快照格式为raw，需要转换格式
+```
+qemu-img convert -f raw -O qcow2
+```
+* 15.恢复快照
+```
+virsh snapshot-revert 虚拟机名 快照名
+```
