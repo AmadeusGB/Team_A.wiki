@@ -75,3 +75,67 @@ fn main() {
 # error[E0425]:cannot find value temp in this scope
 -> src/main.rs:3:9
 ```
+说明Rust不会更改在main里面定义temp的值，该代码直接报错，无法运行
+## Rust宏的分类
+> * 声明宏
+> * 程序宏
+
+声明宏
+
+Vec[1,1,1]
+
+九种方式
+```rust
+vec![1,1,1] vec!(1,1,1) vec!{1,1,1}
+vec![1,1,1,] vec!(1,1,1,1) vec!{1,1,1,}
+vec![1:3] vec!(1:3) vec!{1:3}
+```
+## Rust宏的分类-程序宏
+> * derive macro
+```rust
+#[derive(Debug)]
+struct Test();
+```
+> * attribute macro rocket webframework
+```rust
+#[get("/hello/<name>/<age>")]
+fn hello(name: String,age: u8) -> String {
+      format!("Hello,{} year old named {}!",age,name)
+}
+```
+> * function like mac
+```rust
+decl_storage! {
+      trait Store for Module<T:Trait> as Example {
+            Foo get(foo) config(): u32=12;
+      }
+}
+```
+
+## 声明宏讲解
+> * rust对声明宏支持比较早，格式也比较稳定
+> * rust std库里面的宏大都是声明宏，substrate的早期版本也都是申明宏，现在开始用程序宏重构
+### 声明宏的骨架代码
+```rust
+macro_rule! name {
+      pattern => block;
+      pattern => block;
+      pattern => block;
+}
+
+# pattern = 固定字符加变量($x:变量类型)
+```
+所有的声明宏都是从macro_rule开始，名字就是name，宏里面类似匹配的语法，定义pattern模式，对应block代码；如果Pattern被匹配，block就会被输出，block存储都是rust标准代码。
+## 声明宏变量类型
+> * ident:譬如元组，结构体，函数等等的名字；
+> * expr:表达式，譬如1,a+1,foo;
+> * stmt:语句，譬如let x = 1,1,foo
+> * block:块
+> * vis
+> * lifetime 'a'ctx'foo
+> * item:静态变量、常亮、函数、trait、类型、模块
+> * pat:模式
+> * ty:a type
+> * tt:tt代表了一个单一的token tree.标示树可以是一个单独token(1,+,or "foo bar")或者放在(),[],or {}的几个token
+> * path:限定名 譬如 ::std::mem::replace
+> * meta:就是在#[...] and #![...]attributes里面的东西
