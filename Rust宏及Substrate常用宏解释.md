@@ -329,4 +329,37 @@ fn decl_store_items(
         })
 }
 ```
-注：将
+注：利用quote（quote!(type #name;)）将rust语言转换成TokenStream，里面的name是参数，通过参数使用当code生成TokenStream，将name替换成真实的值。
+## 第十八节：decal_storage_impl
+```rust
+let expanded = quote! {
+        #scrate_decl
+        #decl_storage_items
+        #visibility trait #storetype {
+            #decl_store_items
+        }
+        #store_default_struct
+        impl<#traitinstance: #traittype, #instance #bound_instantiable> #storetype for #module_ident<#traitinstance,#instance> {
+            #impl_store_items
+        }
+        impl<#traitinstance: 'static + #traittype,#instance #bound_instantiable> #module_ident<#traitinstance,#instance> {
+            #impl_store_fns
+            #[doc(hidden)]
+            pub fn store_metadata() -> #scrate::metadata::StorageMetadata {
+                #scrate::metadata::StorageMetadata {
+                    functions： #scrate::metadata::DecodeDifferent::Encode(#store_functions_to_metadata),
+                }
+            }
+            #[doc(hidden)]
+            pub fn store_memtadata_functions() -> &'static [#scrate::metadata::StorageFunctionMetadata] {
+                #store_functions_to_metadata
+            }
+            #[doc(hidden)]
+            pub fn store_metadata_name() -> &'static str {
+                #cratename_string
+            }
+        }
+    #extra_genesis
+};
+```
+注：quote执行过程中，变量被真实值所替换
