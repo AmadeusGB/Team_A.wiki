@@ -53,3 +53,28 @@ ONBOOT=yes
 BRIDGE=br0
 ```
 其他不用修改
+3、重启网络服务
+```
+systemctl restart network
+```
+4、校验桥接接口
+```
+#brctl show
+bridge name     bridge id               STP enabled     interfaces
+br0             8000.4437e64a62ad       no              eth0
+```
+可能kvm会自动生成一个虚拟网卡，叫virbr0，这里显示br0和virbr0，我们没用到这个。可以不管它。
+
+5、测试一下是否能链网
+```
+ping www.baidu.com
+```
+6、安装libvirt及KVM
+```
+yum -y install libcanberra-gtk2 qemu-kvm.x84_64 qemu-kvm-tools.x86_64 libvirt.x86_64 libvirt-cim.x86_64 libvirt-client.x86_64 libvirt-java.noarch libvirt-python.x86_64 libiscsi-1.7.0-5.e16.x86_64 dbus-devel virt-clone tunctl virt-manager libvirt libvirt-python python-virtinst
+```
+7、启用libvirt并设置开机启动
+```
+systemctl enable libvirtd
+systemctl start libvirtd
+```
