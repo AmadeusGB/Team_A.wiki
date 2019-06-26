@@ -191,15 +191,142 @@ decl_module! {
 > * 会把一些函数放在struct和Call里面，即外部通过调用module里面的函数跟区块链进行交互
 ## 第十二节：Decl_module(续1）
 > * Decl_module宏的定义文件/srml/support/src/dispatch.rs
-> * 主代码将近800行，定义了30多个pattern => block
+> * 代码共1495行（包含注释），定义了30多个pattern => block
 ```rust
 //1号分支
 (
-    $(#[$attr:meta])*
-  //pub struct Module  <T     : Trait
-    pub struct $mod_type:ident<$trait_instance:ident:$trait_name:ident$(<I>,I:$instantiable:path $(=module_default
-  //
+	$(#[$attr:meta])*
+      //pub struct Module         <T                    : Trait
+	pub struct $mod_type:ident<$trait_instance:ident: $trait_name:ident$(<I>, I: $instantiable:path $(= $module_default_instance:path)?)?>
+      //for enum  Call            where origin:   T::Origin
+	for enum $call_type:ident where origin: $origin_type:ty {
+		$($t:tt)*
+	}
 )
-
-
+//2号分支
+(
+	$(#[$attr:meta])*
+	pub struct $mod_type:ident<$trait_instance:ident: $trait_name:ident$(<I>, I: $instantiable:path $(= $module_default_instance:path)?)?>
+	for enum $call_type:ident where origin: $origin_type:ty, system = $system:ident {
+		$($t:tt)*
+	}
+)
 ```
+用法示例：
+```rust
+decl_module! {
+    pub struct Module<T: Trait> for enum Call where origin: T::Origin {
+        fn my_privileged_function() -> Result {
+            //Your implementation
+            Ok(())
+        }
+        fn my_function(origin) -> Result {
+            ensure_root(origin);
+            //Your implementation
+            Ok(())
+        }
+    }
+}
+```
+## 第十三节：Decl_module(续2）
+```rust
+$crate::decl_module!(@normalize
+		$(#[$attr])*
+		pub struct $mod_type<$trait_instance: $trait_name$(<I>, I: $instantiable $(= $module_default_instance)?)?>
+		for enum $call_type where origin: $origin_type, system = system
+		{}
+		{}
+		{}
+		{}
+		[]
+		$($t)*
+	);
+```
+四个{}和[]，{}用来放系统自定义函数，[]用来放用户定义的函数。通过不断递归调用本身，填充满5个括号。
+
+注：系统自定义函数（deposit_event，on_initialize，on_finalize，offchain_worker）。substrate的宏深度很深，所以编译substrate时，需要把系统默认限制调整为256层深度。
+## 第十四节：程序宏
+
+程序宏的骨架代码
+* derive macro
+```rust
+#[proc_macro_derive]
+pub fn my_macro(input: TokenStream) -> TokenStream {
+    let input = parse_macro_input!(input as DeriveInput);
+    let expanded = quote! {
+        //...
+    };
+    TokenSteam::from(expanded)
+}
+```
+* attribute macro
+```rust
+#[proc_macro_attribute]
+pub fn route(attr: TokenStream,item: TokenStream) -> TokenSteam
+```
+* function like macro
+```rust
+#[proc_macro]
+pub fn sql(input: TokenStream) -> TokenStream {
+```
+注：TokenStream是关键词、字符组成的树。
+## 第十五节：Syn && Quote Crate
+* TokenStream,rust没有提供很多的功能，很难对TokenStream直接操作
+* 所有程序宏都会用到两个crate，一个是syn，另一个是quote
+* syn就是把input TokenStream转换成一个更高级的数据类型，我们可以对代码进行操作
+* quote就是把rust代码转成output TokenStream
+
+## 第十六节：decal_storage
+* srml/support/procedural/src/lib.rs
+* 这个宏的核心代码共145行（包含注释）
+```rust
+decl_storage! {
+    trait Store for Module<T: Trait> as Example {
+        Foo get(foo) config(): u32=12;
+        Bar: map u32 => u32;
+        pub Zed build(|config| vec![(0,0)]):linked_map u32 => u32;
+    }
+}
+```
+```rust
+#[proc_macro]
+pub fn decl_storage(input: TokenStream) -> TokenStream {
+	storage::transformation::decl_storage_impl(input)
+}
+```
+## 第十七节：decal_storage_impl
+```rust
+pub fn decl_storage_impl(input: TokenStream) -> TokenStream {
+    let def = parse_macro_input!(input as StorageDefinition);
+
+    //解构语法把StorageDefinition struct里面有用的信息读出来
+    //关键的就是storage_lines
+        let StorageDefinition {
+                hidden_crate,
+                visibility,
+                ident: storetype,
+                module_ident,
+                mod_param: strait,
+                mod_instance,
+                mod_instantiable,
+                mod_default_instance,
+                crate_ident: cratename,
+                content: ext::Braces { content: storage_lines, .. },
+                extra_genesis,
+                extra_genesis_skip_phantom_data_field,
+                ..
+        } = def;
+```
+注：
+1.将TokenStream转换成高级数据结构StorageDefinition，是substrate自己定义的结构，由syn crate实现;
+2.storage_lines数组存储了三条输入，使用宏里面写的需要存储于区块链上的item，比如Foo、Bar、Zed;
+```rust
+fn decl_store_items(
+        storage_lines: &ext::Punctuated<DeclStorageLine,Token![;]>,
+            .fold(TokenStream2::new(),|mut items,name| {
+            items.extend( quote!(type #name;));
+            items
+        })
+}
+```
+注：将
