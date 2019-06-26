@@ -7,7 +7,7 @@
 > * 少写样板式代码
 > * 支持DSL领域特定语言
 > * 可以实现在编译期间的检查和运算
-```
+```rust
 fn main() {
       println!("number1 {} number2 {}");
 }
